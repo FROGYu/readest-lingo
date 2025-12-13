@@ -157,8 +157,10 @@ export function useTextTranslation(
       }
       const isSource = element.classList.contains('translation-source');
       if (isSource) {
+        // 重要：必须使用与存储时相同的过滤条件！
+        // 否则索引会错位导致文本错乱
         const textNodes = Array.from(element.childNodes).filter(
-          (node) => node.nodeType === Node.TEXT_NODE,
+          (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim() !== '',
         ) as Text[];
 
         if (showTranslateSourceRef.current) {
@@ -191,7 +193,8 @@ export function useTextTranslation(
       if (!translatedText || text === translatedText) return;
 
       const wrapper = document.createElement('font');
-      wrapper.className = `translation-target ${!enabled.current ? 'hidden' : ''}`;
+      // 添加 blurred 类实现模糊翻译效果
+      wrapper.className = `translation-target blurred ${!enabled.current ? 'hidden' : ''}`;
       wrapper.setAttribute('translation-element-mark', '1');
       wrapper.setAttribute('lang', targetLang || getLocale());
       if (widthLineBreak) {
@@ -204,6 +207,12 @@ export function useTextTranslation(
       const inner = document.createElement('font');
       inner.className = 'translation-target target-inner target-inner-theme-none';
       inner.textContent = translatedText;
+      
+      // 点击切换模糊/清晰状态
+      inner.addEventListener('click', (e) => {
+        e.stopPropagation();
+        wrapper.classList.toggle('revealed');
+      });
 
       blockWrapper.appendChild(inner);
       wrapper.appendChild(blockWrapper);
@@ -250,7 +259,7 @@ export function useTextTranslation(
       }
       const { startIndex, endIndex } = findNodeIndicesInRange(range, nodes);
       if (startIndex === -1) {
-        console.log('Range not found in text nodes');
+        // 静默处理：Range 未找到时不输出日志（可能是 DOM 被其他 transformer 修改）
         return;
       }
       const beforeContext = 2;
