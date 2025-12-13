@@ -45,3 +45,6 @@ fastlane/report.xml
 
 # nix
 result*
+.agent/workflows/android-build.md
+apps/readest-app/readest-lingo-signed.apk.idsig
+apps/readest-app/src-tauri/resources/stardict.db

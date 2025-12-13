@@ -189,6 +189,7 @@ export interface ViewConfig {
   showBarsOnScroll: boolean;
   showMarginsOnScroll: boolean;
   progressStyle: 'percentage' | 'fraction';
+  progressInfoMode: 'all' | 'remaining' | 'progress' | 'none';
 }
 
 export interface TTSConfig {

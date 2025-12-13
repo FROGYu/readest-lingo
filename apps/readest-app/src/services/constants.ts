@@ -228,6 +228,7 @@ export const DEFAULT_VIEW_CONFIG: ViewConfig = {
   showProgressInfo: true,
   showMarginsOnScroll: false,
   progressStyle: 'fraction',
+  progressInfoMode: 'all',
 };
 
 export const DEFAULT_TTS_CONFIG: TTSConfig = {
@@ -610,6 +611,7 @@ export const DOWNLOAD_READEST_URL = 'https://readest.com?utm_source=readest_web'
 
 export const READEST_WEB_BASE_URL = 'https://web.readest.com';
 export const READEST_NODE_BASE_URL = 'https://node.readest.com';
+export const READEST_OPDS_USER_AGENT = 'Readest/1.0 (OPDS)';
 
 const LATEST_DOWNLOAD_BASE_URL = 'https://download.readest.com/releases';
 
