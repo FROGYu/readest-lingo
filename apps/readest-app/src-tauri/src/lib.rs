@@ -19,6 +19,7 @@ use tauri_plugin_fs::FsExt;
 
 #[cfg(desktop)]
 use tauri::{Listener, Url};
+mod dictionary;
 #[cfg(target_os = "macos")]
 mod macos;
 mod transfer_file;
@@ -152,6 +153,14 @@ pub fn run() {
             upload_file,
             get_environment_variable,
             get_executable_dir,
+            // ECDICT 词典命令
+            dictionary::lookup_words,
+            dictionary::check_dictionary,
+            dictionary::get_dictionary_info,
+            dictionary::get_dictionary_target_path,
+            dictionary::needs_dictionary_init,
+            dictionary::copy_dictionary_to_app_data,
+            dictionary::import_dictionary_from_uri,
             #[cfg(target_os = "macos")]
             macos::safari_auth::auth_with_safari,
             #[cfg(target_os = "macos")]
@@ -168,6 +177,10 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_native_bridge::init())
         .plugin(tauri_plugin_native_tts::init());
+
+    // Android: 注册 android-fs 插件用于处理 content:// URI
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(tauri_plugin_android_fs::init());
 
     #[cfg(desktop)]
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {

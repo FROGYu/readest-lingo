@@ -53,6 +53,13 @@ tauri-plugin-persisted-scope = "2"
 tauri-plugin-native-bridge = { path = "./plugins/tauri-plugin-native-bridge" }
 tauri-plugin-native-tts = { path = "./plugins/tauri-plugin-native-tts" }
 
+# ECDICT 词典查询
+rusqlite = { version = "0.31", features = ["bundled"] }
+
+# Android 专用: 处理 content:// URI
+[target.'cfg(target_os = "android")'.dependencies]
+tauri-plugin-android-fs = "1"
+
 [target."cfg(target_os = \"macos\")".dependencies]
 rand = "0.8"
 cocoa = "0.25"
