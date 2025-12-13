@@ -185,6 +185,8 @@ export const DEFAULT_BOOK_STYLE: BookStyle = {
   codeLanguage: 'auto-detect',
   userStylesheet: '',
   userUIStylesheet: '',
+  bionicReading: true, // 仿生阅读：默认开启
+  inlineTranslation: true, // 行内翻译：默认开启
 
   zoomMode: 'fit-page',
   spreadMode: 'auto',
@@ -226,7 +228,6 @@ export const DEFAULT_VIEW_CONFIG: ViewConfig = {
   showProgressInfo: true,
   showMarginsOnScroll: false,
   progressStyle: 'fraction',
-  progressInfoMode: 'all',
 };
 
 export const DEFAULT_TTS_CONFIG: TTSConfig = {
@@ -615,8 +616,6 @@ const LATEST_DOWNLOAD_BASE_URL = 'https://download.readest.com/releases';
 export const READEST_UPDATER_FILE = `${LATEST_DOWNLOAD_BASE_URL}/latest.json`;
 
 export const READEST_CHANGELOG_FILE = `${LATEST_DOWNLOAD_BASE_URL}/release-notes.json`;
-
-export const READEST_OPDS_USER_AGENT = 'Readest/1.0 (OPDS Browser)';
 
 export const SYNC_PROGRESS_INTERVAL_SEC = 3;
 export const SYNC_NOTES_INTERVAL_SEC = 5;

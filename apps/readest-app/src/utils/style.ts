@@ -334,10 +334,6 @@ const getLayoutStyles = (
   }
 
   /* Now begins really dirty hacks to fix some badly designed epubs */
-  body {
-    line-height: unset;
-  }
-
   img.pi {
     ${vertical ? 'transform: rotate(90deg);' : ''}
     ${vertical ? 'transform-origin: center;' : ''}
@@ -476,6 +472,19 @@ const getTranslationStyles = (showSource: boolean) => `
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* 模糊翻译样式 - Native Flow */
+  .translation-target.blurred .target-inner {
+    filter: blur(4px);
+    transition: filter 0.3s ease;
+    cursor: pointer;
+    user-select: none;
+  }
+  .translation-target.blurred .target-inner:hover {
+    filter: blur(2px);
+  }
+  .translation-target.blurred.revealed .target-inner {
+    filter: blur(0);
+  }
 `;
 
 export interface ThemeCode {
@@ -568,8 +577,53 @@ export const getStyles = (viewSettings: ViewSettings, themeCode?: ThemeCode) => 
     viewSettings.isEink,
   );
   const translationStyles = getTranslationStyles(viewSettings.showTranslateSource!);
+  // 仿生阅读样式：加粗单词前半部分
+  const bionicStyles = viewSettings.bionicReading
+    ? `
+    b.bionic {
+      font-weight: bold;
+    }
+  `
+    : '';
+  // 行内翻译样式 (Phase 23 双层数据流架构)
+  // 底层：使用 attr(data-trans) 显示字典默认值
+  // 顶层：用户 CSS 规则会覆盖此默认
+  const inlineTransStyles = viewSettings.inlineTranslation
+    ? `
+    /* 基础样式：紫色虚线下划线 (兼容 mark.rw 和普通元素.rw) */
+    .rw {
+      background-color: transparent !important;
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px dashed var(--itr-color, #a78bfa);
+      position: relative;
+      display: inline;
+      padding: 0;
+      margin: 0;
+    }
+    /* 翻译文字 - 括号式，使用系统默认值 (data-trans) */
+    .rw::after {
+      content: " (" attr(data-trans) ")";
+      color: rgba(167, 139, 250, 0.7);
+      font-size: 0.85em;
+      font-style: normal;
+      margin-left: 2px;
+    }
+    /* 隐藏空翻译（简单词不显示） */
+    .rw[data-trans=""]::after {
+      content: none;
+    }
+    /* 已掌握的单词：移除下划线和翻译 */
+    .rw.mastered {
+      border-bottom: none;
+    }
+    .rw.mastered::after {
+      content: none;
+    }
+  `
+    : '';
   const userStylesheet = viewSettings.userStylesheet!;
-  return `${layoutStyles}\n${fontStyles}\n${colorStyles}\n${translationStyles}\n${userStylesheet}`;
+  return `${layoutStyles}\n${fontStyles}\n${colorStyles}\n${translationStyles}\n${bionicStyles}\n${inlineTransStyles}\n${userStylesheet}`;
 };
 
 export const applyTranslationStyle = (viewSettings: ViewSettings) => {

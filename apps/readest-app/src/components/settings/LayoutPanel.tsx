@@ -41,6 +41,8 @@ const LayoutPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterRese
   const [textIndent, setTextIndent] = useState(viewSettings.textIndent!);
   const [fullJustification, setFullJustification] = useState(viewSettings.fullJustification);
   const [hyphenation, setHyphenation] = useState(viewSettings.hyphenation);
+  const [bionicReading, setBionicReading] = useState(viewSettings.bionicReading);
+  const [inlineTranslation, setInlineTranslation] = useState(viewSettings.inlineTranslation);
   const [marginTopPx, setMarginTopPx] = useState(viewSettings.marginPx || viewSettings.marginTopPx);
   const [marginBottomPx, setMarginBottomPx] = useState(viewSettings.marginBottomPx);
   const [marginLeftPx, setMarginLeftPx] = useState(viewSettings.marginLeftPx);
@@ -83,6 +85,7 @@ const LayoutPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterRese
       textIndent: setTextIndent,
       fullJustification: setFullJustification,
       hyphenation: setHyphenation,
+      bionicReading: setBionicReading,
       marginTopPx: setMarginTopPx,
       marginBottomPx: setMarginBottomPx,
       marginLeftPx: setMarginLeftPx,
@@ -147,6 +150,18 @@ const LayoutPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterRese
     saveViewSettings(envConfig, bookKey, 'hyphenation', hyphenation);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hyphenation]);
+
+  useEffect(() => {
+    if (bionicReading === viewSettings.bionicReading) return;
+    saveViewSettings(envConfig, bookKey, 'bionicReading', bionicReading, false, false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bionicReading]);
+
+  useEffect(() => {
+    if (inlineTranslation === viewSettings.inlineTranslation) return;
+    saveViewSettings(envConfig, bookKey, 'inlineTranslation', inlineTranslation, false, false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inlineTranslation]);
 
   useEffect(() => {
     if (marginTopPx === viewSettings.marginTopPx) return;
@@ -522,6 +537,30 @@ const LayoutPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterRese
                 className='toggle'
                 checked={hyphenation}
                 onChange={() => setHyphenation(!hyphenation)}
+              />
+            </div>
+            <div className='config-item'>
+              <div className='flex flex-col'>
+                <span className=''>{_('Bionic Reading')}</span>
+                <span className='text-xs opacity-60'>{_('Bold word beginnings for faster reading')}</span>
+              </div>
+              <input
+                type='checkbox'
+                className='toggle'
+                checked={bionicReading}
+                onChange={() => setBionicReading(!bionicReading)}
+              />
+            </div>
+            <div className='config-item'>
+              <div className='flex flex-col'>
+                <span className=''>{_('Inline Translation')}</span>
+                <span className='text-xs opacity-60'>{_('Show translations after words')}</span>
+              </div>
+              <input
+                type='checkbox'
+                className='toggle'
+                checked={inlineTranslation}
+                onChange={() => setInlineTranslation(!inlineTranslation)}
               />
             </div>
           </div>
