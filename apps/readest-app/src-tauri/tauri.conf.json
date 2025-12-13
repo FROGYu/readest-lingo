@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Readest",
-  "mainBinaryName": "readest",
-  "identifier": "com.bilingify.readest",
+  "productName": "Readest Lingo",
+  "mainBinaryName": "readest-lingo",
+  "identifier": "com.readestlingo.app",
   "version": "../package.json",
   "build": {
     "frontendDist": "../out",
@@ -77,49 +77,63 @@
     "fileAssociations": [
       {
         "name": "epub",
-        "ext": ["epub"],
+        "ext": [
+          "epub"
+        ],
         "description": "EPUB file",
         "mimeType": "application/epub+zip",
         "role": "Viewer"
       },
       {
         "name": "mobi",
-        "ext": ["mobi"],
+        "ext": [
+          "mobi"
+        ],
         "description": "MOBI file",
         "mimeType": "application/x-mobipocket-ebook",
         "role": "Viewer"
       },
       {
         "name": "azw",
-        "ext": ["azw"],
+        "ext": [
+          "azw"
+        ],
         "description": "AZW file",
         "mimeType": "application/vnd.amazon.ebook",
         "role": "Viewer"
       },
       {
         "name": "azw3",
-        "ext": ["azw3"],
+        "ext": [
+          "azw3"
+        ],
         "description": "AZW3 file",
         "mimeType": "application/vnd.amazon.mobi8-ebook",
         "role": "Viewer"
       },
       {
         "name": "fb2",
-        "ext": ["fb2"],
+        "ext": [
+          "fb2"
+        ],
         "description": "FB2 file",
         "mimeType": "application/x-fictionbook+xml",
         "role": "Viewer"
       },
       {
         "name": "cbz",
-        "ext": ["cbz"],
+        "ext": [
+          "cbz"
+        ],
         "description": "CBZ file",
         "mimeType": "application/vnd.comicbook+zip",
         "role": "Viewer"
       },
       {
         "name": "pdf",
-        "ext": ["pdf"],
+        "ext": [
+          "pdf"
+        ],
         "description": "PDF file",
         "mimeType": "application/pdf",
         "role": "Viewer"
@@ -157,9 +171,15 @@
       ]
     },
     "deep-link": {
-      "mobile": [{ "host": "web.readest.com" }],
+      "mobile": [
+        {
+          "host": "web.readest.com"
+        }
+      ],
       "desktop": {
-        "schemes": ["readest"]
+        "schemes": [
+          "readest"
+        ]
       }
     },
     "updater": {
