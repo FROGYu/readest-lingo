@@ -109,6 +109,10 @@ export const handleMouseup = (bookKey: string, event: MouseEvent) => {
   if ([3, 4].includes(event.button)) {
     event.preventDefault();
   }
+  
+  // 注：划词翻译已改为通过 D 按钮手势触发，不再直接在 mouseup 时弹卡片
+  // 避免与原生菜单冲突
+  
   window.postMessage(
     {
       type: 'iframe-mouseup',
@@ -180,6 +184,24 @@ export const handleClick = (
     if (element?.closest('sup, a, audio, video')) {
       return;
     }
+    
+    // 【CSS 驱动架构】生词点击检测
+    const wordMark = element?.closest('mark.rw') as HTMLElement | null;
+    if (wordMark) {
+      // 从 data-w 属性获取单词（CSS 驱动架构）
+      const word = wordMark.dataset['w'] || wordMark.textContent?.trim() || '';
+      
+      eventDispatcher.dispatch('word-card-popup', {
+        bookKey,
+        element: wordMark,
+        word,
+        translation: '', // CSS 驱动架构不再从 DOM 读取翻译
+        clientX: event.clientX,
+        clientY: event.clientY,
+      });
+      return;
+    }
+    
     const footnote = element?.closest('.js_readerFooterNote, .zhangyue-footnote');
     if (footnote) {
       eventDispatcher.dispatch('footnote-popup', {

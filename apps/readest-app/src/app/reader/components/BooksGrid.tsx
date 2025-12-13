@@ -19,6 +19,7 @@ import ProgressInfoView from './ProgressInfo';
 import Ribbon from './Ribbon';
 import Annotator from './annotator/Annotator';
 import FootnotePopup from './FootnotePopup';
+import WordCardPopup from './WordCardPopup';
 import HintInfo from './HintInfo';
 import DoubleBorder from './DoubleBorder';
 
@@ -199,6 +200,7 @@ const BooksGrid: React.FC<BooksGridProps> = ({ bookKeys, onCloseBook }) => {
             )}
             <Annotator bookKey={bookKey} />
             <FootnotePopup bookKey={bookKey} bookDoc={bookDoc} />
+            <WordCardPopup bookKey={bookKey} bookTitle={book.title} />
             <FooterBar
               bookKey={bookKey}
               bookFormat={book.format}

@@ -147,6 +147,8 @@ const FoliateViewer: React.FC<{
                 'footnote',
                 'whitespace',
                 'language',
+                'inlineTranslation', // 行内翻译 - 必须在仿生阅读之前！
+                'bionicReading', // 仿生阅读 - 在行内翻译之后
                 'sanitizer',
                 'simplecc',
               ],
@@ -168,6 +170,9 @@ const FoliateViewer: React.FC<{
     const detail = (event as CustomEvent).detail;
     console.log('doc index loaded:', detail.index);
     if (detail.doc) {
+      // 【Native Flow】DOM 访问验证（调试用）
+      console.log(`%c[Native Flow] 章节 ${detail.index} 已加载`, 'color: #00ff00;');
+
       const writingDir = viewRef.current?.renderer.setStyles && getDirection(detail.doc);
       const viewSettings = getViewSettings(bookKey)!;
       const bookData = getBookData(bookKey)!;
@@ -211,6 +216,7 @@ const FoliateViewer: React.FC<{
       if (viewSettings.codeHighlighting) {
         manageSyntaxHighlighting(detail.doc, viewSettings);
       }
+
 
       setTimeout(() => {
         const booknotes = config.booknotes || [];

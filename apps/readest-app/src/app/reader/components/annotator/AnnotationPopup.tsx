@@ -14,6 +14,8 @@ interface AnnotationPopupProps {
     tooltipText: string;
     Icon: React.ElementType;
     onClick: () => void;
+    onSwipeUp?: () => void;   // 上滑回调
+    onSwipeDown?: () => void; // 下滑回调
     disabled?: boolean;
   }>;
   position: Position;
@@ -73,6 +75,8 @@ const AnnotationPopup: React.FC<AnnotationPopupProps> = ({
               tooltipText={button.tooltipText}
               Icon={button.Icon}
               onClick={button.onClick}
+              onSwipeUp={button.onSwipeUp}
+              onSwipeDown={button.onSwipeDown}
               disabled={button.disabled}
             />
           ))}

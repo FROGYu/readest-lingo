@@ -19,6 +19,8 @@ import { isTauriAppPlatform } from '@/services/environment';
 import { uniqueId } from '@/utils/misc';
 import { throttle } from '@/utils/throttle';
 import { eventDispatcher } from '@/utils/event';
+import { globalEventBus, SyncMessage } from '@/services/eventBus';
+import { vocabularyService } from '@/services/vocabularyService';
 import { navigateToLibrary } from '@/utils/nav';
 import { BOOK_IDS_SEPARATOR } from '@/services/constants';
 import { BookDetailModal } from '@/components/metadata';
@@ -52,8 +54,9 @@ const ReaderContent: React.FC<{ ids?: string; settings: SystemSettings }> = ({ i
     if (isInitiating.current) return;
     isInitiating.current = true;
 
-    const pathname = window.location.pathname;
-    const bookIds = ids || searchParams?.get('ids') || pathname.split('/reader/')[1] || '';
+    // 词典现在通过生词本页面手动导入，不再自动初始化
+
+    const bookIds = ids || searchParams?.get('ids') || '';
     const initialIds = bookIds.split(BOOK_IDS_SEPARATOR).filter(Boolean);
     const initialBookKeys = initialIds.map((id) => `${id}-${uniqueId()}`);
     setBookKeys(initialBookKeys);
@@ -87,8 +90,90 @@ const ReaderContent: React.FC<{ ids?: string; settings: SystemSettings }> = ({ i
     };
     eventDispatcher.onSync('show-book-details', handleShowBookDetails);
 
+    /**
+     * CSS 样式注入系统 (Phase 21)
+     * 不再遍历 DOM 修改 data-trans，而是重新生成整个样式表
+     */
+    const injectVocabularyStyles = async () => {
+      // 动态导入样式生成器
+      const { generateFullStylesheet } = await import('@/services/styleGenerator');
+      
+      // 获取所有词汇
+      const words = await vocabularyService.getAllWords();
+      
+      // 生成完整样式表
+      const css = generateFullStylesheet(words);
+      
+      // 注入到所有 iframe
+      const iframes = document.querySelectorAll('iframe');
+      
+      for (const iframe of Array.from(iframes)) {
+        try {
+          if (iframe.contentDocument) {
+            let styleEl = iframe.contentDocument.getElementById('readest-vocab-style');
+            if (!styleEl) {
+              styleEl = iframe.contentDocument.createElement('style');
+              styleEl.id = 'readest-vocab-style';
+              iframe.contentDocument.head.appendChild(styleEl);
+            }
+            styleEl.textContent = css;
+          }
+        } catch {
+          // 静默处理
+        }
+      }
+    };
+
+    // 初始化样式注入 - 延迟确保 iframe 已加载
+    const initStyles = async () => {
+      await vocabularyService.init();
+      // Phase 31: 强制从 IndexedDB 重新加载（跨页面同步）
+      await vocabularyService.loadCache();
+      // Phase 49B: 清理污染数据（custom 状态但无释义的词）
+      await vocabularyService.cleanupEmptyCustomWords();
+      // 立即尝试一次
+      await injectVocabularyStyles();
+      // 延迟再试（确保 iframe 内容已渲染）
+      setTimeout(() => injectVocabularyStyles(), 1000);
+      setTimeout(() => injectVocabularyStyles(), 3000);
+    };
+    initStyles();
+
+    // 监听词汇变化
+    const handleVocabUpdate = async () => {
+      await injectVocabularyStyles();
+    };
+    
+    if (typeof window !== 'undefined') {
+      window.addEventListener('vocabulary-updated', handleVocabUpdate);
+    }
+
+    // 全链路同步监听 (Cross-Tab)
+    const unsubscribeGlobal = globalEventBus.on(async (msg: SyncMessage) => {
+      if (msg.type === 'REFRESH_WORD') {
+        // 收到广播后，强制从 DB 刷新缓存
+        await vocabularyService.reloadWord(msg.word);
+        // 重新注入样式
+        await injectVocabularyStyles();
+      }
+    });
+
+    // Phase 33: 页面可见性监听（从生词本切换回阅读器）
+    const handleVisibilityChange = async () => {
+      if (document.visibilityState === 'visible') {
+        await vocabularyService.loadCache();
+        await injectVocabularyStyles();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     return () => {
+      unsubscribeGlobal();
       eventDispatcher.offSync('show-book-details', handleShowBookDetails);
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('vocabulary-updated', handleVocabUpdate);
+      }
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
 

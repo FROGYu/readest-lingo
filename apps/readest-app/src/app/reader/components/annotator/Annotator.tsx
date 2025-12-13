@@ -498,6 +498,52 @@ const Annotator: React.FC<{ bookKey: string }> = ({ bookKey }) => {
     eventDispatcher.dispatch('search', { term });
   };
 
+  // 【手势分流】点击 D 按钮 → 弹出 Readest 单词卡
+  const handleReadestCard = () => {
+    if (!selection || !selection.text) return;
+    
+    // 获取选区位置
+    const range = selection.range;
+    const rect = range.getBoundingClientRect();
+    const gridFrame = document.querySelector(`#gridcell-${bookKey}`);
+    const frameRect = gridFrame?.getBoundingClientRect() || { left: 0, top: 0 };
+    
+    // 分发事件给 WordCardPopup
+    // 传递 range 用于后续 DOM 升级（对非高亮词创建容器）
+    eventDispatcher.dispatch('word-card-popup', {
+      bookKey,
+      element: range.startContainer.parentElement || document.body,
+      word: selection.text.trim(),
+      translation: '',
+      clientX: rect.left - frameRect.left + rect.width / 2,
+      clientY: rect.top - frameRect.top,
+      isNewWord: true,
+      range: range,  // 传递选区用于 DOM 升级
+      selectionIndex: selection.index,
+    });
+    
+    // 关闭原生菜单
+    handleDismissPopup();
+  };
+
+  // 【手势分流】上滑 D 按钮 → AI 深度解析（预留）
+  const handleAIAnalysis = () => {
+    if (!selection || !selection.text) return;
+    
+    console.log('[Annotator] TODO: AI 深度解析 -', selection.text);
+    
+    // 临时提示
+    eventDispatcher.dispatch('toast', {
+      type: 'info',
+      message: _('AI Analysis coming soon!'),
+      className: 'whitespace-nowrap',
+      timeout: 2000,
+    });
+    
+    handleDismissPopup();
+  };
+
+  // 【手势分流】下滑 D 按钮 → 原生 Wiktionary（兜底）
   const handleDictionary = () => {
     if (!selection || !selection.text) return;
     setShowAnnotPopup(false);
@@ -662,7 +708,13 @@ const Annotator: React.FC<{ bookKey: string }> = ({ bookKey }) => {
       onClick: handleSearch,
       disabled: bookData.book?.format === 'PDF',
     },
-    { tooltipText: _('Dictionary'), Icon: TbHexagonLetterD, onClick: handleDictionary },
+    { 
+      tooltipText: _('Dictionary (Tap: Card / Up: AI / Down: Web)'), 
+      Icon: TbHexagonLetterD, 
+      onClick: handleReadestCard,      // 点击 → 单词卡
+      onSwipeUp: handleAIAnalysis,     // 上滑 → AI (预留)
+      onSwipeDown: handleDictionary,   // 下滑 → Wiktionary
+    },
     { tooltipText: _('Wikipedia'), Icon: FaWikipediaW, onClick: handleWikipedia },
     { tooltipText: _('Translate'), Icon: BsTranslate, onClick: handleTranslation },
     {
