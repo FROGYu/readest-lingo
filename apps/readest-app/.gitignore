@@ -60,3 +60,14 @@ src-tauri/gen
 /public/fallback-*.js
 /public/swe-worker-*.js
 
+# APK 和签名文件
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# 敏感配置
+.env
+.env.*
+!.env.example
+!.env.tauri

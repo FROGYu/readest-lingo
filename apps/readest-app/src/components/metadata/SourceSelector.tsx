@@ -33,7 +33,7 @@ const SourceSelector: React.FC<SourceSelectorProps> = ({ sources, isOpen, onSele
   }, [isOpen]);
 
   const getConfidenceIcon = (confidence: number) => {
-    if (confidence >= 90) return <MdOutlineCheck className='text-green-500' />;
+    if (confidence >= 90) return <span className='text-green-500'><MdOutlineCheck /></span>;
     if (confidence >= 70) return <span className='text-yellow-500'>⚠</span>;
     return <span className='text-red-500'>❓</span>;
   };
@@ -109,7 +109,7 @@ const SourceSelector: React.FC<SourceSelectorProps> = ({ sources, isOpen, onSele
             className='hover:bg-base-300/75 border-base-200 bg-base-200 cursor-pointer rounded-md border p-3 transition-colors'
           >
             <div className='flex items-center gap-2'>
-              <MdOutlineEdit className='h-4 w-4' />
+              <span className='h-4 w-4'><MdOutlineEdit /></span>
               <span className='font-medium'>{_('Keep manual input')}</span>
             </div>
           </button>
