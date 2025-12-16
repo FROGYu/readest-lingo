@@ -45,6 +45,21 @@ fastlane/report.xml
 
 # nix
 result*
-.agent/workflows/android-build.md
 apps/readest-app/readest-lingo-signed.apk.idsig
 apps/readest-app/src-tauri/resources/stardict.db
+
+# Android 构建产物和敏感文件
+*.keystore
+*.apk
+*.apk.idsig
+apps/readest-app/src-tauri/gen/android/
+
+# 临时文档和草稿
+*.draft.md
+*~
+
+# 项目交接文档（不上传）
+项目交接文档.md
+架构师深度战略问答.md
+GIT整理上传计划.md
+
